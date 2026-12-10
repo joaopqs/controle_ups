@@ -18,6 +18,19 @@ class _ListaScreenState extends State<ListaScreen> {
   List<Ups> _lista = [];
   bool _carregando = true;
   bool _erro = false;
+  String _busca = '';
+  StatusUps? _filtro; // null mostra todos
+
+  List<Ups> get _visiveis {
+    final termo = _busca.trim().toLowerCase();
+    return _lista
+        .where((u) =>
+            (_filtro == null || u.status == _filtro) &&
+            '${u.nome} ${u.pop}'.toLowerCase().contains(termo))
+        .toList()
+      // Com defeito aparece primeiro.
+      ..sort((a, b) => b.status.index.compareTo(a.status.index));
+  }
 
   @override
   void initState() {
@@ -94,11 +107,44 @@ class _ListaScreenState extends State<ListaScreen> {
     if (_lista.isEmpty) {
       return const Center(child: Text('Nenhum UPS. Toque em + para cadastrar.'));
     }
-    return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 88),
-      itemCount: _lista.length,
-      itemBuilder: (context, i) =>
-          UpsCard(ups: _lista[i], onTap: () => _abrir(_lista[i])),
+    final visiveis = _visiveis;
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(12),
+          child: TextField(
+            decoration: const InputDecoration(
+              labelText: 'Buscar por nome ou POP',
+              prefixIcon: Icon(Icons.search),
+            ),
+            onChanged: (v) => setState(() => _busca = v),
+          ),
+        ),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final s in [null, ...StatusUps.values])
+              ChoiceChip(
+                label: Text(s?.rotulo ?? 'Todos'),
+                selected: _filtro == s,
+                onSelected: (_) => setState(() => _filtro = s),
+              ),
+          ],
+        ),
+        Expanded(
+          child: visiveis.isEmpty
+              ? const Center(child: Text('Nenhum UPS encontrado.'))
+              : ListView.builder(
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 88),
+                  itemCount: visiveis.length,
+                  itemBuilder: (context, i) => UpsCard(
+                    ups: visiveis[i],
+                    onTap: () => _abrir(visiveis[i]),
+                  ),
+                ),
+        ),
+      ],
     );
   }
 

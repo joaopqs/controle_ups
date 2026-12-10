@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/ups.dart';
 import '../widgets/status_badge.dart';
 import 'form_screen.dart';
+import 'manutencao_screen.dart';
 
 class DetalhesScreen extends StatefulWidget {
   final Ups ups;
@@ -32,6 +33,21 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
     setState(() => _ups = editado);
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('UPS salvo')),
+    );
+  }
+
+  Future<void> _novaManutencao() async {
+    final atualizado = await Navigator.push<Ups>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ManutencaoScreen(ups: _ups, onSalvar: widget.onSalvar),
+      ),
+    );
+    if (atualizado == null || !mounted) return;
+
+    setState(() => _ups = atualizado);
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Manutenção salva')),
     );
   }
 
@@ -70,7 +86,17 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Mais recentes primeiro.
+    final historico = [..._ups.manutencoes]
+      ..sort((a, b) => b.data.compareTo(a.data));
+    final datas = MaterialLocalizations.of(context);
+
     return Scaffold(
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _novaManutencao,
+        icon: const Icon(Icons.build),
+        label: const Text('Nova manutenção'),
+      ),
       appBar: AppBar(
         title: Text(_ups.nome),
         actions: [
@@ -87,7 +113,7 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
         children: [
           Text(_ups.pop, style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 12),
@@ -95,6 +121,15 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
             alignment: Alignment.centerLeft,
             child: StatusBadge(status: _ups.status),
           ),
+          const SizedBox(height: 24),
+          Text('Manutenções', style: Theme.of(context).textTheme.titleMedium),
+          if (historico.isEmpty) const Text('Nenhuma manutenção registrada.'),
+          for (final m in historico)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(m.descricao),
+              subtitle: Text(datas.formatShortDate(m.data)),
+            ),
         ],
       ),
     );
