@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/ups.dart';
+import '../services/pdf_service.dart';
 import '../services/ups_service.dart';
 import '../widgets/ups_card.dart';
 import 'detalhes_screen.dart';
@@ -18,6 +19,7 @@ class _ListaScreenState extends State<ListaScreen> {
   List<Ups> _lista = [];
   bool _carregando = true;
   bool _erro = false;
+  bool _exportando = false;
   String _busca = '';
   StatusUps? _filtro; // null mostra todos
 
@@ -79,6 +81,30 @@ class _ListaScreenState extends State<ListaScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('UPS salvo')),
     );
+  }
+
+  // Exporta apenas o que a busca e o filtro estão mostrando.
+  Future<void> _exportar() async {
+    final mensagens = ScaffoldMessenger.of(context);
+    final lista = _visiveis;
+    if (lista.isEmpty) {
+      mensagens.showSnackBar(
+        const SnackBar(content: Text('Não há UPS para exportar.')),
+      );
+      return;
+    }
+
+    setState(() => _exportando = true);
+    try {
+      await PdfService().exportar(lista);
+      mensagens.showSnackBar(const SnackBar(content: Text('Relatório gerado')));
+    } catch (_) {
+      mensagens.showSnackBar(
+        const SnackBar(content: Text('Não foi possível gerar o PDF.')),
+      );
+    } finally {
+      if (mounted) setState(() => _exportando = false);
+    }
   }
 
   void _abrir(Ups ups) {
@@ -151,7 +177,16 @@ class _ListaScreenState extends State<ListaScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Controle de UPS')),
+      appBar: AppBar(
+        title: const Text('Controle de UPS'),
+        actions: [
+          IconButton(
+            tooltip: 'Exportar PDF',
+            icon: const Icon(Icons.picture_as_pdf),
+            onPressed: _carregando || _erro || _exportando ? null : _exportar,
+          ),
+        ],
+      ),
       // Sem o botão durante carga ou erro, para não sobrescrever dados salvos.
       floatingActionButton: _carregando || _erro
           ? null
