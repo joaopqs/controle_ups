@@ -23,4 +23,22 @@ class Ups {
     required this.status,
     this.manutencoes = const [],
   });
+
+  Map<String, dynamic> toMap() => {
+        'id': id,
+        'nome': nome,
+        'pop': pop,
+        'status': status.name,
+        'manutencoes': manutencoes.map((m) => m.toMap()).toList(),
+      };
+
+  factory Ups.fromMap(Map<String, dynamic> map) => Ups(
+        id: map['id'] as String,
+        nome: map['nome'] as String,
+        pop: map['pop'] as String,
+        status: StatusUps.values.byName(map['status'] as String),
+        manutencoes: (map['manutencoes'] as List? ?? [])
+            .map((m) => Manutencao.fromMap(m as Map<String, dynamic>))
+            .toList(),
+      );
 }

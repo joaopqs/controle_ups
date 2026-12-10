@@ -6,8 +6,14 @@ import 'form_screen.dart';
 
 class DetalhesScreen extends StatefulWidget {
   final Ups ups;
-  final ValueChanged<Ups> onAlterado;
-  const DetalhesScreen({super.key, required this.ups, required this.onAlterado});
+  final Future<void> Function(Ups) onSalvar;
+  final Future<void> Function(Ups) onExcluir;
+  const DetalhesScreen({
+    super.key,
+    required this.ups,
+    required this.onSalvar,
+    required this.onExcluir,
+  });
 
   @override
   State<DetalhesScreen> createState() => _DetalhesScreenState();
@@ -19,15 +25,47 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
   Future<void> _editar() async {
     final editado = await Navigator.push<Ups>(
       context,
-      MaterialPageRoute(builder: (_) => FormScreen(ups: _ups)),
+      MaterialPageRoute(builder: (_) => FormScreen(ups: _ups, onSalvar: widget.onSalvar)),
     );
     if (editado == null || !mounted) return;
 
     setState(() => _ups = editado);
-    widget.onAlterado(editado);
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('UPS salvo')),
     );
+  }
+
+  Future<void> _excluir() async {
+    final confirmou = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Excluir ${_ups.nome}?'),
+        content: const Text('Essa ação não pode ser desfeita.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Excluir'),
+          ),
+        ],
+      ),
+    );
+    if (confirmou != true || !mounted) return;
+
+    final mensagens = ScaffoldMessenger.of(context);
+    final navegador = Navigator.of(context);
+    try {
+      await widget.onExcluir(_ups);
+      if (mounted) navegador.pop();
+      mensagens.showSnackBar(const SnackBar(content: Text('UPS excluído')));
+    } catch (_) {
+      mensagens.showSnackBar(
+        const SnackBar(content: Text('Não foi possível excluir. Tente de novo.')),
+      );
+    }
   }
 
   @override
@@ -40,6 +78,11 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
             tooltip: 'Editar',
             icon: const Icon(Icons.edit),
             onPressed: _editar,
+          ),
+          IconButton(
+            tooltip: 'Excluir',
+            icon: const Icon(Icons.delete),
+            onPressed: _excluir,
           ),
         ],
       ),
