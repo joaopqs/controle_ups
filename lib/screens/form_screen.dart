@@ -74,11 +74,13 @@ class _FormScreenState extends State<FormScreen> {
               decoration: const InputDecoration(labelText: 'Nome'),
               validator: _validar,
             ),
+            const SizedBox(height: 16),
             TextFormField(
               controller: _pop,
               decoration: const InputDecoration(labelText: 'POP'),
               validator: _validar,
             ),
+            const SizedBox(height: 16),
             DropdownButtonFormField<StatusUps>(
               initialValue: _status,
               decoration: const InputDecoration(labelText: 'Status'),

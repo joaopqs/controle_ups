@@ -120,6 +120,21 @@ class _ListaScreenState extends State<ListaScreen> {
     );
   }
 
+  Widget _vazio(IconData icone, String titulo, String dica) {
+    final cor = Theme.of(context).colorScheme.onSurfaceVariant;
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icone, size: 56, color: cor),
+          const SizedBox(height: 12),
+          Text(titulo, style: Theme.of(context).textTheme.titleMedium),
+          Text(dica, style: TextStyle(color: cor)),
+        ],
+      ),
+    );
+  }
+
   Widget _corpo() {
     if (_carregando) return const Center(child: CircularProgressIndicator());
     if (_erro) {
@@ -131,7 +146,7 @@ class _ListaScreenState extends State<ListaScreen> {
       );
     }
     if (_lista.isEmpty) {
-      return const Center(child: Text('Nenhum UPS. Toque em + para cadastrar.'));
+      return _vazio(Icons.battery_unknown, 'Nenhum UPS cadastrado', 'Toque em Novo UPS para começar.');
     }
     final visiveis = _visiveis;
     return Column(
@@ -146,21 +161,29 @@ class _ListaScreenState extends State<ListaScreen> {
             onChanged: (v) => setState(() => _busca = v),
           ),
         ),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final s in [null, ...StatusUps.values])
-              ChoiceChip(
-                label: Text(s?.rotulo ?? 'Todos'),
-                selected: _filtro == s,
-                onSelected: (_) => setState(() => _filtro = s),
-              ),
-          ],
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(
+            children: [
+              for (final s in [null, ...StatusUps.values])
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(
+                    label: Text(
+                      '${s?.rotulo ?? 'Todos'} '
+                      '(${s == null ? _lista.length : _lista.where((u) => u.status == s).length})',
+                    ),
+                    selected: _filtro == s,
+                    onSelected: (_) => setState(() => _filtro = s),
+                  ),
+                ),
+            ],
+          ),
         ),
         Expanded(
           child: visiveis.isEmpty
-              ? const Center(child: Text('Nenhum UPS encontrado.'))
+              ? _vazio(Icons.search_off, 'Nada encontrado', 'Ajuste a busca ou o filtro.')
               : ListView.builder(
                   padding: const EdgeInsets.fromLTRB(12, 12, 12, 88),
                   itemCount: visiveis.length,
@@ -190,10 +213,10 @@ class _ListaScreenState extends State<ListaScreen> {
       // Sem o botão durante carga ou erro, para não sobrescrever dados salvos.
       floatingActionButton: _carregando || _erro
           ? null
-          : FloatingActionButton(
-              tooltip: 'Novo UPS',
+          : FloatingActionButton.extended(
               onPressed: _cadastrar,
-              child: const Icon(Icons.add),
+              icon: const Icon(Icons.add),
+              label: const Text('Novo UPS'),
             ),
       body: _corpo(),
     );

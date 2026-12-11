@@ -80,6 +80,7 @@ class _ManutencaoScreenState extends State<ManutencaoScreen> {
               icon: const Icon(Icons.calendar_today),
               label: Text(MaterialLocalizations.of(context).formatShortDate(_data)),
             ),
+            const SizedBox(height: 16),
             TextFormField(
               controller: _descricao,
               decoration: const InputDecoration(labelText: 'O que foi feito'),

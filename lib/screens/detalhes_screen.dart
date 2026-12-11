@@ -115,20 +115,65 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
         children: [
-          Text(_ups.pop, style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 12),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: StatusBadge(status: _ups.status),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Row(
+                children: [
+                  Container(
+                    width: 56,
+                    height: 56,
+                    decoration: BoxDecoration(
+                      color: _ups.status.cor.withAlpha(36),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Icon(Icons.battery_charging_full,
+                        size: 30, color: _ups.status.cor),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _ups.pop,
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleLarge
+                              ?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                        const SizedBox(height: 8),
+                        StatusBadge(status: _ups.status),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-          const SizedBox(height: 24),
-          Text('Manutenções', style: Theme.of(context).textTheme.titleMedium),
-          if (historico.isEmpty) const Text('Nenhuma manutenção registrada.'),
+          const SizedBox(height: 16),
+          Text(
+            'Histórico de manutenções',
+            style: Theme.of(context)
+                .textTheme
+                .titleMedium
+                ?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 8),
+          if (historico.isEmpty)
+            const Card(
+              child: Padding(
+                padding: EdgeInsets.all(20),
+                child: Text('Nenhuma manutenção registrada.'),
+              ),
+            ),
           for (final m in historico)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(m.descricao),
-              subtitle: Text(datas.formatShortDate(m.data)),
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.build_circle_outlined),
+                title: Text(m.descricao),
+                subtitle: Text(datas.formatShortDate(m.data)),
+              ),
             ),
         ],
       ),
