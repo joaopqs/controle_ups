@@ -83,3 +83,7 @@ Não há API nem credenciais, então nenhum dado de teste é necessário. Os dad
 - O aplicativo não tem testes automatizados.
 
 ## Vídeo de apresentação
+
+[![Assista ao vídeo](https://img.youtube.com/vi/swOLK6pqlRw/hqdefault.jpg)](https://www.youtube.com/watch?v=swOLK6pqlRw)
+
+Link: https://www.youtube.com/watch?v=swOLK6pqlRw
